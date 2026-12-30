@@ -1,0 +1,15 @@
+Day-one ready.md
+
+#secrets
+.env
+
+# Python
+venv/
+__pycache__/
+
+#react 
+node_modules/
+
+
+# Database
+*.db

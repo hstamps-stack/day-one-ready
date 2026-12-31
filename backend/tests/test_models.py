@@ -38,4 +38,4 @@ def test_person_must_have_a_real_role(db):
     db.add(Person(name="Sam", role_id=999, start_date=date(2027, 1, 4)))
 
     with pytest.raises(IntegrityError):
-        db.flush()
+        db.flush() 

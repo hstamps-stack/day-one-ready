@@ -124,3 +124,12 @@ def test_unknown_person_returns_404(client):
     response = client.get("/people/999/readiness")
 
     assert response.status_code == 404
+
+
+def test_people_list_shows_status(client, sam, laptop):
+    response = client.get("/people")
+
+    assert response.status_code == 200
+    assert response.json() == [
+        {"id": sam.id, "name": "Sam", "start_date": "2027-01-04", "ready": False}
+    ]

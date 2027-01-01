@@ -1,6 +1,7 @@
 from typing import Annotated
 
 from fastapi import Depends, FastAPI, HTTPException
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.database import SessionLocal
@@ -26,3 +27,17 @@ def person_readiness(person_id: int, db: Annotated[Session, Depends(get_db)]):
     if person is None:
         raise HTTPException(status_code=404, detail="Person not found")
     return check_readiness(db, person)
+
+
+@app.get("/people")
+def list_people(db: Annotated[Session, Depends(get_db)]):
+    people = db.scalars(select(Person).order_by(Person.start_date, Person.name)).all()
+    return [
+        {
+            "id": person.id,
+            "name": person.name,
+            "start_date": person.start_date,
+            "ready": check_readiness(db, person)["ready"],
+        }
+        for person in people
+    ]

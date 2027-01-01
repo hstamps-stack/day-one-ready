@@ -23,3 +23,17 @@ jobs:
       - run: ruff check .
       - run: ruff format --check .
       - run: python -m pytest
+  
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: frontend/.nvmrc
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build

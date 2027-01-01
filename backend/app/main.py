@@ -1,8 +1,28 @@
-from fastapi import FastAPI
+from typing import Annotated
 
-app = FastAPI(title="Day-one Ready")
+from fastapi import Depends, FastAPI, HTTPException
+from sqlalchemy.orm import Session
+
+from app.database import SessionLocal
+from app.models import Person
+from app.readiness import check_readiness
+
+app = FastAPI(title="Day-One Ready")
+
+
+def get_db():
+    with SessionLocal() as session:
+        yield session
 
 
 @app.get("/health")
 def health():
     return {"status": "ok"}
+
+
+@app.get("/people/{person_id}/readiness")
+def person_readiness(person_id: int, db: Annotated[Session, Depends(get_db)]):
+    person = db.get(Person, person_id)
+    if person is None:
+        raise HTTPException(status_code=404, detail="Person not found")
+    return check_readiness(db, person)
